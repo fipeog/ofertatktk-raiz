@@ -81,7 +81,5 @@ export default async function handler(req, res) {
       transactionId: data.payment_code,
       pixCode: data.pix.pix_qrcode_text,
     });
-  } catch {
-    return reply(res, 502, { message: 'Não foi possível gerar o Pix agora.' });
-  }
-}
+  } 
+  
