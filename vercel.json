@@ -1,0 +1,58 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/front/quiz.html",
+      "permanent": false
+    },
+    {
+      "source": "/front",
+      "destination": "/front/quiz.html",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/front/checkout-paradise",
+      "destination": "/front/checkout-paradise.html"
+    },
+    {
+      "source": "/front/withdraw",
+      "destination": "/front/withdraw.html"
+    },
+    {
+      "source": "/front/registration",
+      "destination": "/front/registration.html"
+    },
+    {
+      "source": "/front/quiz",
+      "destination": "/front/quiz.html"
+    },
+    {
+      "source": "/api/presenca",
+      "destination": "https://apos-fronts-deploy.pages.dev/api/presenca"
+    },
+    {
+      "source": "/api/pix/config",
+      "destination": "https://ttkt-bonus.pages.dev/api/pix/config"
+    },
+    {
+      "source": "/api/pix/create",
+      "destination": "https://ttkt-bonus.pages.dev/api/pix/create"
+    },
+    {
+      "source": "/api/pix/status",
+      "destination": "https://ttkt-bonus.pages.dev/api/pix/status"
+    },
+    {
+      "source": "/api/tracking/events",
+      "destination": "https://ttkt-bonus.pages.dev/api/tracking/events"
+    },
+    {
+      "source": "/site/:path*",
+      "destination": "/:path*"
+    }
+  ],
+  "buildCommand": "node _assemble-static.mjs",
+  "outputDirectory": "public"
+}

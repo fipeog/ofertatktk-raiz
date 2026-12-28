@@ -1,1 +1,0 @@
-# ofertatktk-raiz
