@@ -4,7 +4,7 @@ import { amount, payment, reply, storeIsConfigured } from './_mangofy.mjs';
 
 import { checkoutSessionCookie } from '../upsell-pix/_customer-session.mjs';
 
-const checkoutOrigin = 'https://acessoprincipalbr.vercel.app';
+const checkoutOrigin = 'https://entradaverificada.vercel.app';
 
 export default async function handler(req, res) {
   if (req.method === 'HEAD') {
