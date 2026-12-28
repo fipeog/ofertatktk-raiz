@@ -82,7 +82,25 @@ export default async function handler(req, res) {
       transactionId: data.payment_code,
       pixCode: data.pix.pix_qrcode_text,
     });
-  } catch {
+  } catch (error) {
+    const allowedCodes = [
+      'ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT',
+      'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+      'CERT_HAS_EXPIRED', 'ERR_INVALID_URL', 'ERR_BAD_RESPONSE', 'ERR_BAD_REQUEST',
+    ];
+    const code = [error?.cause?.code, error?.code].find(item => allowedCodes.includes(item));
+    const status = [error?.status, error?.statusCode, error?.response?.status]
+      .find(item => Number.isInteger(item) && item >= 400 && item <= 599);
+    const location = typeof error?.stack === 'string'
+      ? error.stack.split('\n').slice(1).join('\n').match(/\b(?:create|_mangofy)\.mjs:\d+:\d+/)?.[0]
+      : undefined;
+    console.error('front-pix.create.failed', {
+      type: ['TypeError', 'SyntaxError', 'ReferenceError', 'AbortError', 'TimeoutError', 'RangeError']
+        .includes(error?.name) ? error.name : 'Error',
+      code: code ?? null,
+      status: status ?? null,
+      location: location ?? null,
+    });
     return reply(res, 502, { message: 'Não foi possível gerar o Pix agora.' });
   }
 }
