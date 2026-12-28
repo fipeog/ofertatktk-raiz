@@ -47,6 +47,7 @@ export default async function handler(req, res) {
     return reply(res, 503, { message: 'Não foi possível identificar o IP desta conexão.' });
   }
 
+  let stage = 'payment';
   try {
     const { httpStatus, data, invalidFields, reason } = await payment('', {
       external_code: randomUUID(),
@@ -62,6 +63,11 @@ export default async function handler(req, res) {
       pix: { expires_in_days: 1 },
     });
 
+    stage = 'validation';
+    if (data == null) {
+      console.error('front-pix.create.failed', { stage, status: httpStatus, type: 'MissingResponse' });
+      return reply(res, 502, { message: 'Resposta ausente ao gerar o Pix.' });
+    }
     if (!data?.payment_code || !data?.pix?.pix_qrcode_text || data.payment_amount !== amount) {
       console.warn('Mangofy Pix create response:', httpStatus, invalidFields ?? [], reason ?? 'unexpected-response');
       if (reason === 'document' || invalidFields?.includes('customer.document')) {
@@ -76,6 +82,7 @@ export default async function handler(req, res) {
       return reply(res, 502, { message: 'A Mangofy recusou a geração do Pix.' });
     }
 
+    stage = 'session';
     res.setHeader('Set-Cookie', checkoutSessionCookie(data.payment_code, process.env.MANGOFY_API_KEY));
     return reply(res, 200, {
       amount,
@@ -83,6 +90,10 @@ export default async function handler(req, res) {
       pixCode: data.pix.pix_qrcode_text,
     });
   } catch (error) {
+    if (stage === 'payment' && error instanceof SyntaxError) {
+      console.error('front-pix.create.failed', { stage, type: 'InvalidJSON' });
+      return reply(res, 502, { message: 'Resposta inválida ao gerar o Pix.' });
+    }
     const allowedCodes = [
       'ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT',
       'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
@@ -95,6 +106,7 @@ export default async function handler(req, res) {
       ? error.stack.split('\n').slice(1).join('\n').match(/\b(?:create|_mangofy)\.mjs:\d+:\d+/)?.[0]
       : undefined;
     console.error('front-pix.create.failed', {
+      stage,
       type: ['TypeError', 'SyntaxError', 'ReferenceError', 'AbortError', 'TimeoutError', 'RangeError']
         .includes(error?.name) ? error.name : 'Error',
       code: code ?? null,
